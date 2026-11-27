@@ -2,15 +2,12 @@ FROM mcr.microsoft.com/devcontainers/python:1-3.12-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Xvfb (servidor X virtual) y Google Chrome estable para las demos de Selenium.
+# Google Chrome estable para las demos de Selenium en modo headless (cuaderno 20).
 # Se elimina el repositorio de Yarn de la imagen base si su clave no verifica,
 # para que apt-get update no falle por ese origen ajeno al curso.
 RUN rm -f /etc/apt/sources.list.d/yarn.list /etc/apt/sources.list.d/yarn.list.save \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
-        xvfb \
-        xauth \
-        x11-utils \
         unzip \
         wget \
         gnupg \
@@ -21,5 +18,3 @@ RUN rm -f /etc/apt/sources.list.d/yarn.list /etc/apt/sources.list.d/yarn.list.sa
     && rm -f /tmp/google-chrome.deb \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
-
-ENV DISPLAY=:42

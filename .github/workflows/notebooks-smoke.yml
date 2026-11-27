@@ -1,8 +1,8 @@
 # Valida la estructura y la sintaxis de todos los cuadernos.
-# Además ejecuta en ubuntu-latest los cuadernos 19 (Xvfb), 20 (Selenium
-# con Chrome headless) y 27-28 (Jenkins en un contenedor). El corredor
-# de GitHub Actions incluye Docker, así que Compose puede levantar la
-# imagen LTS fijada en src/27/docker-compose.yml.
+# Además ejecuta en ubuntu-latest los cuadernos 20 (Selenium con Chrome
+# headless) y 27-28 (Jenkins en un contenedor). El corredor de GitHub
+# Actions incluye Docker, así que Compose puede levantar la imagen LTS
+# fijada en src/27/docker-compose.yml.
 
 name: Notebooks Smoke Test
 
@@ -86,7 +86,7 @@ jobs:
               sys.exit(1)
           PY
 
-  ejecutar-19-20-27-28:
+  ejecutar-20-27-28:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -101,15 +101,14 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
 
-      - name: Instalar Xvfb y Google Chrome
+      - name: Instalar Google Chrome
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb xauth x11-utils unzip wget fonts-liberation
+          sudo apt-get install -y --no-install-recommends unzip wget fonts-liberation
           wget -qO /tmp/google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
           sudo apt-get install -y --no-install-recommends /tmp/google-chrome.deb
           rm -f /tmp/google-chrome.deb
           google-chrome --version
-          Xvfb -help >/dev/null
           docker compose version
 
       - name: Instalar dependencias de Python
@@ -118,7 +117,7 @@ jobs:
           pip install -r requirements.txt
           python -m ipykernel install --user --name python3
 
-      - name: Ejecutar cuadernos 19, 20, 27 y 28
+      - name: Ejecutar cuadernos 20, 27 y 28
         run: |
           python - <<'PY'
           import sys
@@ -127,7 +126,6 @@ jobs:
           from nbclient import NotebookClient
 
           CUADERNOS = [
-              "19_xvfb_solo_para_linux.ipynb",
               "20_selenium.ipynb",
               "27_jenkins_en_debian.ipynb",
               "28_introduccion_a_ci_cd_con_jenkins.ipynb",
