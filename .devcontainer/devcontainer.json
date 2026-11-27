@@ -1,7 +1,23 @@
 {
   "name": "py611 · Depuración, pruebas y TDD (Pythonista)",
-  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
-  "postCreateCommand": "python -m pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4.1.3": {
+      "moby": true,
+      "dockerDashComposeVersion": "v2"
+    }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Jenkins",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "python -m pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt && python -m ipykernel install --user --name python3",
   "customizations": {
     "vscode": {
       "settings": {

@@ -17,8 +17,5 @@ pytest==9.2.0
 coverage==7.17.5
 nose2==0.16.0
 tox==4.67.16
-# Los cuadernos 19 (Xvfb), 20 (Selenium) y 27-28 (Jenkins) no se ejecutan en la CI.
-# Quedan en el material; su destino en Codespaces queda pendiente de decisión.
+# Cuaderno 20: Selenium 4 incluye Selenium Manager (localiza el driver de Chrome).
 selenium==4.54.0
-pyvirtualdisplay==3.0
-webdriver-manager==4.1.2

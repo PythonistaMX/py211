@@ -1,9 +1,8 @@
-# Valida la estructura de todos los cuadernos (salvo el duplicado *-Copy1)
-# y la sintaxis Python de las celdas, excepto 27_jenkins_en_debian.ipynb,
-# cuyas celdas son comandos de shell para un anfitrión Debian.
-# No se ejecutan los cuadernos: 19, 20, 27 y 28 dependen de Xvfb, Selenium
-# o Jenkins; otros muestran errores a propósito, lanzan un servidor
-# (Flask/FastAPI/uvicorn --reload) o quedan en pdb.
+# Valida la estructura y la sintaxis de todos los cuadernos.
+# Además ejecuta en ubuntu-latest los cuadernos 19 (Xvfb), 20 (Selenium
+# con Chrome headless) y 27-28 (Jenkins en un contenedor). El corredor
+# de GitHub Actions incluye Docker, así que Compose puede levantar la
+# imagen LTS fijada en src/27/docker-compose.yml.
 
 name: Notebooks Smoke Test
 
@@ -54,16 +53,10 @@ jobs:
           if not NOTEBOOKS:
               sys.exit("[VALIDACIÓN] No se encontraron notebooks.")
 
-          # Celdas de shell para instalar Jenkins en Debian, no son Python.
-          SOLO_ESTRUCTURA = {"27_jenkins_en_debian.ipynb"}
-
           fallas = []
           for path in NOTEBOOKS:
               nb = nbformat.read(path, as_version=4)
               nbformat.validate(nb)
-              if os.path.basename(path) in SOLO_ESTRUCTURA:
-                  print(f"[OK] {path} (solo estructura)")
-                  continue
               for i, cell in enumerate(nb.cells):
                   if cell.cell_type != "code":
                       continue
@@ -92,3 +85,74 @@ jobs:
               print(chr(10) + "[VALIDACIÓN] Fallaron:", *fallas, sep=chr(10) + "  - ")
               sys.exit(1)
           PY
+
+  ejecutar-19-20-27-28:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar Xvfb y Google Chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth x11-utils unzip wget fonts-liberation
+          wget -qO /tmp/google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y --no-install-recommends /tmp/google-chrome.deb
+          rm -f /tmp/google-chrome.deb
+          google-chrome --version
+          Xvfb -help >/dev/null
+          docker compose version
+
+      - name: Instalar dependencias de Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m ipykernel install --user --name python3
+
+      - name: Ejecutar cuadernos 19, 20, 27 y 28
+        run: |
+          python - <<'PY'
+          import sys
+
+          import nbformat
+          from nbclient import NotebookClient
+
+          CUADERNOS = [
+              "19_xvfb_solo_para_linux.ipynb",
+              "20_selenium.ipynb",
+              "27_jenkins_en_debian.ipynb",
+              "28_introduccion_a_ci_cd_con_jenkins.ipynb",
+          ]
+          fallas = []
+          for path in CUADERNOS:
+              nb = nbformat.read(path, as_version=4)
+              cliente = NotebookClient(
+                  nb,
+                  timeout=300,
+                  kernel_name="python3",
+                  allow_errors=False,
+                  resources={"metadata": {"path": "."}},
+              )
+              try:
+                  cliente.execute()
+                  print(f"[OK] {path}")
+              except Exception as exc:
+                  print(f"[FAIL] {path}: {type(exc).__name__}: {exc}")
+                  fallas.append(path)
+          if fallas:
+              print("Fallaron:", ", ".join(fallas))
+              sys.exit(1)
+          PY
+
+      - name: Detener Jenkins
+        if: always()
+        run: docker compose -f src/27/docker-compose.yml down --remove-orphans || true

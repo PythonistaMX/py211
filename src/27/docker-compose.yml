@@ -1,0 +1,15 @@
+# Jenkins LTS oficial, fijado por etiqueta y digest.
+# Contraseña inicial: se lee en tiempo de ejecución desde el contenedor,
+# nunca se guarda en el repositorio ni en las salidas de los cuadernos.
+name: py611-jenkins
+
+services:
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21@sha256:161ec15b027ea80911256552191034bf2aaede1aa39dd06ca1fef60d9b585be5
+    ports:
+      - "8080:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+
+volumes:
+  jenkins_home:

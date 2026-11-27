@@ -7,4 +7,6 @@ El repositorio incluye `.devcontainer/` para **GitHub Codespaces** y para [conte
 
 En la página del repositorio, el menú *Code* permite crear un *Codespace*. En *VS Code*, elige **Reopen in Container**.
 
-Los ejercicios de Xvfb, Selenium y Jenkins (cuadernos 19, 20, 27 y 28) no se ejecutan en la integración continua ni se dan por sentado en un *Codespace*.
+La imagen instala *Xvfb* (servidor *X* virtual) y *Google Chrome*, y añade *Docker* dentro del contenedor (*feature* `docker-in-docker` 4.1.3). Los cuadernos 19 (*Xvfb*), 20 (*Selenium* con *Chrome* en modo *headless*) y 27-28 (*Jenkins* en un contenedor) se ejecutan en ese entorno.
+
+*Jenkins* se levanta con *Docker Compose* desde `src/27/docker-compose.yml`, usando la imagen oficial *LTS* `jenkins/jenkins:lts-jdk21` fijada por digest. La interfaz queda en `http://127.0.0.1:8080`. La contraseña inicial del administrador se lee en tiempo de ejecución desde el contenedor (`docker compose -f src/27/docker-compose.yml exec -T jenkins cat /var/jenkins_home/secrets/initialAdminPassword`) y no debe guardarse en el repositorio ni en las salidas de un cuaderno.

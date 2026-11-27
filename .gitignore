@@ -133,3 +133,11 @@ tutorial/
 geckodriver.exe
 geckodriver*
 foto.png
+
+# Capturas de las demos de Selenium (se generan al ejecutar el cuaderno 20)
+pantalla.png
+menu.png
+reservaciones.png
+
+# Sitio descomprimido por el cuaderno 20 (parte de data/html.zip)
+data/sitio_html/
