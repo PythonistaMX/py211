@@ -1,5 +1,5 @@
 {
-  "name": "py611 · Depuración, pruebas y TDD (Pythonista)",
+  "name": "py211 · Depuración, pruebas y TDD (Pythonista)",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
