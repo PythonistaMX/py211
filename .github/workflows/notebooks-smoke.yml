@@ -2,7 +2,8 @@
 # Además ejecuta en ubuntu-latest los cuadernos 20 (Selenium con Chrome
 # headless) y 27-28 (Jenkins en un contenedor). El corredor de GitHub
 # Actions incluye Docker, así que Compose puede levantar la imagen LTS
-# fijada en src/27/docker-compose.yml.
+# fijada en src/27/docker-compose.yml. El 03 no se ejecuta en ningún humo:
+# su depuración con pdb es interactiva. El job pytest corre tests/ en la matriz.
 
 name: Notebooks Smoke Test
 
@@ -96,6 +97,42 @@ jobs:
               sys.exit(1)
           PY
 
+
+  pytest:
+    name: pytest tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14", "3.15"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Bibliotecas de sistema para lxml
+        # lxml aún no publica rueda para Python 3.15: pip la compila con estas cabeceras.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxml2-dev libxslt1-dev
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: pytest
+        run: python -m pytest -q tests -W error::DeprecationWarning
+
   ejecutar-20-27-28:
     runs-on: ubuntu-latest
     strategy:
@@ -140,6 +177,7 @@ jobs:
           from nbclient import NotebookClient
 
           CUADERNOS = [
+              # 03_depuracion_de_codigo_en_python.ipynb queda fuera: usa pdb interactivo.
               "20_selenium.ipynb",
               "27_jenkins_en_debian.ipynb",
               "28_introduccion_a_ci_cd_con_jenkins.ipynb",
