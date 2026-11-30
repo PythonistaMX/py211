@@ -3,7 +3,7 @@ Depuración, pruebas y TDD en Python
 
 ## Entorno de trabajo
 
-El repositorio incluye `.devcontainer/` para **GitHub Codespaces** y para [contenedores de desarrollo](https://containers.dev/) de *Visual Studio Code*, con *Python* 3.12 y las dependencias fijadas en `requirements.txt`. *Jupyter* corre dentro del contenedor. No se usa una máquina virtual.
+El repositorio incluye `.devcontainer/` para **GitHub Codespaces** y para [contenedores de desarrollo](https://containers.dev/) de *Visual Studio Code*, con *Python* 3.15 y las dependencias fijadas en `requirements.txt`. *Jupyter* corre dentro del contenedor. No se usa una máquina virtual.
 
 En la página del repositorio, el menú *Code* permite crear un *Codespace*. En *VS Code*, elige **Reopen in Container**.
 

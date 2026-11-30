@@ -1,7 +1,7 @@
 # Jenkins LTS oficial, fijado por etiqueta y digest.
 # Contraseña inicial: se lee en tiempo de ejecución desde el contenedor,
 # nunca se guarda en el repositorio ni en las salidas de los cuadernos.
-name: py611-jenkins
+name: py211-jenkins
 
 services:
   jenkins:
